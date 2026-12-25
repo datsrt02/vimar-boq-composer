@@ -1,0 +1,72 @@
+﻿VIMAR BOQ COMPOSER   /   1.0.0   •   WINDOWS x64
+
+DÙNG NGAY
+1. Chạy VimarComposer.exe. Ứng dụng dùng .NET Framework 4.8 trên Windows x64.
+   Nhập mật khẩu đã được cấp rồi nhấn Enter hoặc Đăng nhập. Mật khẩu phân biệt chữ hoa và chữ thường.
+   Nhấn Esc, Thoát hoặc đóng hộp thoại để thoát. Mỗi lần mở ứng dụng đều cần nhập lại.
+   Mật khẩu chỉ kiểm soát việc mở phiên bản này. Các tệp Excel và ảnh vẫn dùng được độc lập.
+   Không cần cài Python, Office hoặc thư viện ảnh riêng. Ứng dụng chưa ký số.
+2. Nhấn Chọn Excel hoặc kéo thả tệp .xlsx. Chọn trang tính, ví dụ BoQ_CTOC.
+   Lưu các thay đổi trong Excel trước khi chọn file, nhất là kết quả công thức.
+3. Kết nối Internet, bấm Phân tích và ghép. Mỗi lượt sẽ tải ảnh từ Vimar.
+   Nếu thấy HTTP 403, Vimar đã từ chối yêu cầu. Chờ một lúc rồi bấm Thử lại ảnh lỗi.
+   Nút này dành cho lỗi tải, giữ ảnh thành công và thứ tự đã chỉnh trong lần ghép đó.
+   Khi sửa mã trong Excel, lưu và mở lại tệp rồi bấm Phân tích và ghép.
+4. Chọn một bộ. Xem từng mã ở Chi tiết nhận diện. Muốn đổi vị trí,
+   chọn phím ở danh sách bên phải rồi dùng ← hoặc →. Lưu PNG xuất bộ đang xem.
+5. Xuất Excel mới và đặt tên chưa tồn tại. Tùy chọn Thay ảnh cũ áp dụng
+   cho ảnh và nhóm ảnh ở cột I của các bộ đã ghép được. Bỏ chọn để chỉ điền
+   vùng chưa có ảnh. Khi không còn bộ nào có thể ghi, nút xuất sẽ bị khóa.
+   Nếu có cảnh báo, bộ chưa ghép sẽ giữ nguyên. Kiểm tra ảnh cũ trước khi gửi.
+
+FORM ĐẦU VÀO
+• Một ô ảnh có thể chứa từ 2 đến 6 mặt che nếu mỗi cụm có đúng một mặt che,
+  đủ module và có ít nhất một dòng trống ở cột B giữa hai cụm. Ảnh xếp dọc
+  theo thứ tự trong Excel. Các phím mũi tên đổi vị trí trong từng mặt che.
+• Mỗi bộ có ô gộp dọc ở cột I hoặc A. Chỉ xử lý một trang tính hiển thị mỗi lần.
+• B là mã, C là mô tả, D là số lượng thành phần trong một bộ. Không nhân theo E.
+  Màu nền không ảnh hưởng. Nên đặt cột mã ở định dạng Text trước khi nhập
+  để Excel giữ số 0 đầu mã và hậu tố .0.
+• Bỏ qua chính xác ET257 và S3157. Hai mã này không tải ảnh và không cộng module.
+• Mã bắt đầu bằng 14386, 19386 hoặc 20386 là công tắc 1M.
+  Công tắc có đuôi .0 luôn bị bỏ qua, kể cả các nhóm mới.
+• Mã ổ cắm chứa 339 luôn tính 1M, ngay cả khi mô tả ghi số module khác.
+• Mã bắt đầu bằng 09290, 14290, 19290 hoặc 20290 là ổ cắm 3M, kể cả khi không có
+  hậu tố hoặc mô tả thiếu số module. Đuôi .0 của ổ cắm vẫn được giữ.
+• Các mã bắt đầu bằng 09911, 09913 và 09914 là mặt che IP55 có sức chứa cố định
+  lần lượt 2M, 3M và 4M. Mã không có hậu tố dùng ảnh trắng .01.
+  Cách ghép dưới nắp trong mờ đã được thử với 09911.01, 09913.01 và 09914.01.
+• 09661 và các đuôi màu 2 chữ số, cùng 09339.6, luôn tính 1M. Mã 09661 không có đuôi dùng ảnh trắng 09661.01. Ghi đủ mã khi cần màu khác.
+• Các mã bắt đầu bằng 09388, 14388, 19388, 20388, 09041, 14041, 19041 hoặc 20041
+  được ghép như công tắc 1M, kể cả mã trần và mã có hậu tố không có dấu chấm.
+• 14751, 19751, 20751 và các biến thể có dấu chấm sau năm chữ số là công tắc 1M.
+  Vẫn bỏ qua mã kết thúc đúng bằng .0. Giữ đủ mã để lấy đúng ảnh.
+• Với các mã còn lại, phần mềm ưu tiên 1M, 2M, 3M... trong mô tả, sau đó đến số dự phòng
+  của mã cụ thể hoặc thông tin trang sản phẩm. Không suy ra số module từ số lượng.
+• Excel phải có kết quả đã lưu đối với ô công thức. Ứng dụng không tính lại
+  bảng giá hay cập nhật kết nối dữ liệu ngoài. Khi sửa file, hãy mở chọn lại.
+
+ẢNH VÀ QUY TẮC
+• Với 22 mã đã xác minh, ứng dụng lưu đường dẫn trực tiếp đến ảnh trên www.vimar.com.
+  Nếu đường dẫn cũ trả về 404 hoặc 410, ứng dụng tra lại trang sản phẩm.
+  Mã khác tra tại https://www.vimar.com/en/int/catalog/product/index/code/ theo mã.
+  Chỉ mã sản phẩm được tra cứu qua mạng. File Excel và bảng giá ở máy người dùng.
+  EXE chỉ có logo và biểu tượng VTD. Không kèm ảnh sản phẩm, không đọc hay ghi
+  bộ nhớ đệm ảnh trên ổ đĩa. Mã trùng chỉ tải một lần trong mỗi lượt phân tích.
+  Các bản cũ có thể đã tạo bộ nhớ đệm riêng, bản này không dùng hoặc xóa thư mục đó.
+• Dùng HTTPS của Windows. Nếu cần, ứng dụng có thể dùng Python 3 đã cài trong
+  Program Files để kết nối dự phòng. Bản này không kèm hoặc tự cài Python.
+• Ghi đúng mã trên Vimar, gồm cả hậu tố màu. Ví dụ 14386.B và 20386.B.
+  Nếu Vimar trả về 404, phần mềm sẽ báo lỗi cho mã đó.
+• File VimarRules.txt là tùy chọn. Đặt cạnh EXE và mở lại ứng dụng sau khi sửa.
+  Các mẫu thêm vào ưu tiên hơn nhóm tích hợp. Dùng IGNORE nếu cần loại một mã.
+  Khi bỏ file cấu hình, phần mềm dùng quy tắc mặc định.
+
+PHẠM VI
+• Đã thử các bộ Eikon 2M, 4M, Plana 3M và Arké 7M. Ưu tiên một mặt che nằm ngang, một ô trống
+  sáng hình chữ nhật ở giữa, ảnh thành phần chính diện, nền trắng.
+  Mặt nhiều hàng, mặt tối không có ô trắng, ảnh góc nghiêng, mã mới hoặc ảnh
+  chụp khác tỷ lệ có thể cần xử lý thêm. Kiểm tra từng bộ trước khi báo giá.
+• Chương trình kiểm tra số module và bố cục, chưa xác minh tương thích cơ điện.
+• Quy tắc và thứ tự ghép trong phiên được áp dụng khi xuất. Đổi vị trí không
+  làm đổi thứ tự dòng trong Excel. Phân tích lại sẽ khôi phục thứ tự theo dòng.

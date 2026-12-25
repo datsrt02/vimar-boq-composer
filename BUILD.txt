@@ -1,0 +1,32 @@
+﻿VIMAR BOQ COMPOSER 1.0.0   /   Windows x64, .NET Framework 4.8
+Build the application in PowerShell with .\build.ps1
+The application needs VimarComposer.exe alone. VimarRules.txt is optional.
+VTD.png and VTD.ico contain the supplied branding. To regenerate VTD.ico,
+compile IconPack.cs with the .NET Framework csc.exe /r:System.Drawing.dll
+and run IconPack.exe in this folder.
+
+The EXE and source contain no product photos or Python distribution.
+Each analysis fetches product pages and images directly from www.vimar.com.
+Repeated codes share RAM for that analysis. The app creates no disk image cache.
+Windows HTTPS is primary. On a system with a failing native TLS connection,
+Transfer.cs can use an existing Python 3 installation in Program Files,
+including the Microsoft Store Python package or the installed Codex runtime
+if accessible. It runs with -I -B -S. No install or download of Python is done.
+
+Run .\build.ps1 -Rules followed by .\NewTests.exe for code classification tests.
+The optional .\NewTests.exe online checks sample products on the live Vimar
+site and writes three PNG previews to the current test directory. Catalog
+availability and HTTP codes can change.
+Run .\build.ps1 -Crop followed by .\CropTests.exe preview to check the older
+product combinations. Optionally supply a second argument with a directory
+of external JPEG test fixtures. Only the test code reads such fixtures.
+
+Login.cs verifies a salted PBKDF2-HMAC-SHA256 value before opening the workbook.
+The startup prompt does not encrypt spreadsheets or PNG exports.
+
+
+Links.txt lists 22 public catalog image paths from Vimar, without image data.
+Each line contains the product code, module count (0 if unspecified), and filename.
+The normal online lookup remains available for other codes and retired links.
+When a product request returns HTTP 403, the affected set can be retried manually.
+Successful images are kept in RAM for that analysis.

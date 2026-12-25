@@ -1,0 +1,65 @@
+﻿# Vimar BoQ Composer 1.0.0  |  UTF-8
+# Tùy chọn. Đặt cạnh VimarComposer.exe và mở lại ứng dụng sau khi sửa.
+# Mỗi dòng dùng khoảng trắng để phân tách MÃ   LOẠI   MODULE_DỰ_PHÒNG.
+# Loại gồm INCLUDE, SWITCH, SOCKET, PLATE, IGNORE.
+# 1. Mã công tắc kết thúc bằng .0 luôn bị bỏ qua trước tiên.
+# 2. Mã chính xác ưu tiên hơn mẫu. Module cột C ưu tiên hơn số dự phòng.
+# 3. Mẫu ** khớp chuỗi bất kỳ. Dấu chấm là ký tự thật.
+#    Mẫu được xét từ trên xuống. Sau đó mới đến quy tắc tích hợp.
+# 4. Số module đứng sau mẫu có ** là số cố định, ưu tiên hơn cột C.
+# Riêng 09661 (cả đuôi màu 2 chữ số) và 09339.6 luôn dùng 1M trong v1.0.0.
+# Mã trần 09661 dùng ảnh 09661.01. Ghi đủ đuôi màu để chọn đúng ảnh.
+09661     PLATE     1
+09661.**  PLATE
+09339.6   SOCKET    1
+# Bỏ qua đúng hai mã này. Không lấy ảnh hoặc cộng số module.
+ET257     IGNORE
+S3157     IGNORE
+14386**   SWITCH    1
+19386**   SWITCH    1
+20386**   SWITCH    1
+# Ổ cắm 3M, gồm mã trần và mọi hậu tố. Quy tắc bỏ đuôi .0 chỉ áp dụng cho công tắc.
+09290**   SOCKET    3
+14290**   SOCKET    3
+19290**   SOCKET    3
+20290**   SOCKET    3
+# Mặt che IP55. Nếu không ghi hậu tố thì dùng ảnh trắng .01.
+09911**   PLATE     2
+09913**   PLATE     3
+09914**   PLATE     4
+# Tính cố định 1M cho cả mã trần và các nhóm bên dưới.
+09388**   SWITCH    1
+14388**   SWITCH    1
+19388**   SWITCH    1
+20388**   SWITCH    1
+09041**   SWITCH    1
+14041**   SWITCH    1
+19041**   SWITCH    1
+20041**   SWITCH    1
+14751     SWITCH    1
+19751     SWITCH    1
+20751     SWITCH    1
+19751.**  SWITCH    1
+14751.**  SWITCH    1
+20751.**  SWITCH    1
+**642.**  PLATE
+**653.**  PLATE
+**654.**  PLATE
+**657.**  PLATE
+**648.**  PLATE
+**649.**  PLATE
+**662.**  PLATE
+**673.**  PLATE
+**674.**  PLATE
+**677.**  PLATE
+**249**   SOCKET
+**248**   SOCKET
+**257**   SOCKET
+**292**   SOCKET
+**339**   SOCKET    1
+**320**   SOCKET
+090**     SWITCH
+140**     SWITCH
+190**     SWITCH
+200**     SWITCH
+300**     SWITCH

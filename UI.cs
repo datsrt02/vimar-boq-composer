@@ -12,9 +12,9 @@ using System.Reflection;
 [assembly: AssemblyTitle("Vimar BoQ Composer")]
 [assembly: AssemblyDescription("Công cụ ghép ảnh thiết bị Vimar trong bảng dự toán Excel")]
 [assembly: AssemblyProduct("Vimar BoQ Composer")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.2")]
-[assembly: AssemblyInformationalVersion("1.1")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyInformationalVersion("1.2")]
 namespace VimarBoq {
 class Program {
  [STAThread] public static void Main(string[] args){
@@ -35,6 +35,8 @@ class MainForm:Form {
  TextBox path,detail; ComboBox sheet,order,codeColumn,qtyColumn,imageColumn;CheckBox replace;Button retry,load,go,export,png,left,right;
  ListView list; PictureBox preview;Label note,summary,title,blank,sub;ProgressBar bar;Panel panel,main;
  Book book;Catalog cat;CancellationTokenSource stop;bool busy,loading;
+ ComboBox quality;Label outputSize;
+ ImageQuality SelectedQuality {get{return (ImageQuality)quality.SelectedItem;}}
  Set Active {get{return list.SelectedItems.Count==0?null:list.SelectedItems[0].Tag as Set;}}
  const AnchorStyles T=AnchorStyles.Top|AnchorStyles.Left,L=T|AnchorStyles.Right,A=L|AnchorStyles.Bottom,R=AnchorStyles.Right|AnchorStyles.Top,B=AnchorStyles.Left|AnchorStyles.Bottom;
  U Add<U>(Control owner,int x,int y,int w,int h,AnchorStyles an=T)where U:Control,new(){
@@ -57,11 +59,11 @@ class MainForm:Form {
   return box;
  }
  public MainForm(string startup){
-  SuspendLayout();Text="Vimar BoQ Composer   •   1.1";Icon=Brand.AppIcon;ClientSize=new Size(1110,740);
+  SuspendLayout();Text="Vimar BoQ Composer   •   v1.2";Icon=Brand.AppIcon;ClientSize=new Size(1110,740);
   Font=new Font("Segoe UI",10);ForeColor=ink;BackColor=fog;StartPosition=FormStartPosition.CenterScreen;AutoScaleMode=AutoScaleMode.None;MinimumSize=new Size(985,680);
   var header=Add<Panel>(this,0,0,1110,65,L);header.BackColor=ink;
   TextAt(header,"BoQ  /  Vimar Composer",23,7,410,46,Color.White,18,true);
-  TextAt(header,"GHÉP ẢNH THIẾT BỊ     •     PHIÊN BẢN  1.1",779,14,310,38,Color.FromArgb(152,220,210),9,true,R).TextAlign=ContentAlignment.MiddleRight;
+  TextAt(header,"GHÉP ẢNH THIẾT BỊ     •     PHIÊN BẢN  1.2",779,14,310,38,Color.FromArgb(152,220,210),9,true,R).TextAlign=ContentAlignment.MiddleRight;
   var top=Add<Panel>(this,20,82,1070,102,L);top.BackColor=Color.White;
   load=Btn(top,"Chọn Excel…",16,13,132,37,T);
   path=Add<TextBox>(top,161,20,445,29,L);path.ReadOnly=true;path.BackColor=Color.White;path.BorderStyle=BorderStyle.FixedSingle;path.Text="Chọn file .xlsx hoặc kéo thả vào đây";
@@ -93,9 +95,23 @@ class MainForm:Form {
   left=Btn(panel,"←",303,383,48,36,AnchorStyles.Bottom|AnchorStyles.Right);right=Btn(panel,"→",356,383,48,36,AnchorStyles.Bottom|AnchorStyles.Right);
   png=Btn(panel,"Lưu PNG…",415,383,129,36,AnchorStyles.Bottom|AnchorStyles.Right);
   TextAt(panel,"Chọn một thiết bị rồi dùng mũi tên để đổi vị trí.",18,425,525,26,muted,9,false,B|AnchorStyles.Right);
-  note=TextAt(this,"Sẵn sàng  •  Chọn một file Excel để bắt đầu.",21,676,825,31,muted,10,false,B|AnchorStyles.Right);
-  bar=Add<ProgressBar>(this,22,713,820,5,B|AnchorStyles.Right);
-  export=Btn(this,"Xuất Excel mới…",868,677,222,46,AnchorStyles.Bottom|AnchorStyles.Right,true);
+  note=TextAt(this,"Chọn file Excel để bắt đầu.",21,676,488,31,muted,10,false,B|AnchorStyles.Right);
+  bar=Add<ProgressBar>(this,22,713,485,5,B|AnchorStyles.Right);
+  const AnchorStyles bottomRight=AnchorStyles.Bottom|AnchorStyles.Right;
+  TextAt(this,"Chất lượng ảnh",528,672,128,29,ink,10,true,bottomRight);
+  quality=Add<ComboBox>(this,660,674,187,28,bottomRight);
+  quality.AccessibleName="Chất lượng ảnh";quality.DropDownStyle=ComboBoxStyle.DropDownList;
+  quality.FormattingEnabled=true;
+  quality.Format+=(o,e)=>{
+   var level=(ImageQuality)e.ListItem;
+   string label=level==ImageQuality.High?"Cao":level==ImageQuality.Medium?"Trung bình":"Thấp";
+   e.Value=label+" ("+(int)level+"%)";
+  };
+  quality.Items.AddRange(new object[]{ImageQuality.High,ImageQuality.Medium,ImageQuality.Low});
+  quality.SelectedItem=ImageQuality.High;
+  outputSize=TextAt(this,"Áp dụng cho PNG và Excel",528,701,320,26,muted,9,false,bottomRight);
+  quality.SelectedIndexChanged+=(o,e)=>UpdateOutputSize();
+  export=Btn(this,"Xuất Excel mới…",868,677,222,46,bottomRight,true);
   load.Click+=(o,e)=>{using(var fd=new OpenFileDialog{Filter="Sổ làm việc Excel (*.xlsx)|*.xlsx"})if(fd.ShowDialog()==DialogResult.OK)OpenFile(fd.FileName);};
   sheet.SelectedIndexChanged+=(o,e)=>{if(!loading&&!busy)Reset();};
   go.Click+=async(o,e)=>{if(busy){if(stop!=null)stop.Cancel();return;}await Run();};
@@ -112,7 +128,7 @@ class MainForm:Form {
  }
  void Warn(Exception ex){MessageBox.Show(this,ex.Message,"Kiểm tra dữ liệu",MessageBoxButtons.OK,MessageBoxIcon.Warning);}
  void Enable(){
-  load.Enabled=sheet.Enabled=codeColumn.Enabled=qtyColumn.Enabled=imageColumn.Enabled=replace.Enabled=list.Enabled=!busy;
+  load.Enabled=sheet.Enabled=codeColumn.Enabled=qtyColumn.Enabled=imageColumn.Enabled=replace.Enabled=list.Enabled=quality.Enabled=!busy;
   retry.Enabled=!busy&&cat!=null&&book!=null&&book.Groups.Any(z=>z.Retryable);
   go.Enabled=busy?stop!=null:book!=null;go.Text=busy&&stop!=null?"Dừng":"Phân tích và ghép";
   export.Enabled=!busy&&book!=null&&book.Groups.Any(g=>g.ModuleMismatch||g.CanInsert(replace.Checked));
@@ -121,7 +137,7 @@ class MainForm:Form {
   left.Enabled=order.Enabled&&i>0&&Active.SectionIndex(i)==Active.SectionIndex(i-1);
   right.Enabled=order.Enabled&&i>=0&&i<order.Items.Count-1&&Active.SectionIndex(i)==Active.SectionIndex(i+1);
  }
- void Reset(){cat=null;list.Items.Clear();if(book!=null)book.Groups.Clear();bar.Value=0;summary.Text="Danh sách bộ thiết bị";SelectGroup();note.Text="Chọn cột mã, số lượng và ảnh, rồi bấm Phân tích và ghép. File gốc được giữ nguyên.";Enable();}
+ void Reset(){cat=null;list.Items.Clear();if(book!=null)book.Groups.Clear();bar.Value=0;summary.Text="Danh sách bộ thiết bị";SelectGroup();note.Text="Kiểm tra ba cột rồi bấm Phân tích và ghép.";Enable();}
  public void OpenFile(string f){
   try{
    if(!f.EndsWith(".xlsx",StringComparison.OrdinalIgnoreCase))throw new Exception("Vui lòng chọn file .xlsx.");
@@ -174,12 +190,18 @@ class MainForm:Form {
    int count=book.Groups.Count(g=>g.Png!=null);
    summary.Text=count+" / "+book.Groups.Count+" bộ đã ghép    ·    "+(book.Groups.Count-count)+" cần kiểm tra";
    note.Text=cancelled?"Đã dừng. File gốc chưa thay đổi.":cat==null?"Không thể phân tích trang tính.":
-    cat.Photos.Count+" mã ảnh từ Vimar   •   "+cat.Fail.Count+" mã thiếu ảnh"+(cat.Fail.Count>0?"   •   Bấm Thử lại ảnh lỗi để tải tiếp.":"");
+    cat.Photos.Count+" mã đã tải   •   "+cat.Fail.Count+" mã thiếu ảnh"+(cat.Fail.Count>0?"   •   Bấm Thử lại ảnh lỗi.":"");
    if(list.Items.Count>0){
     var index=Math.Max(0,book.Groups.IndexOf(selected));list.Items[index].Selected=true;list.Items[index].EnsureVisible();
    }
    busy=false;stop.Dispose();stop=null;SelectGroup();Enable();
   }
+ }
+ void UpdateOutputSize(){
+  outputSize.Text="Áp dụng cho PNG và Excel";
+  if(preview.Image==null)return;
+  Size size=Renderer.OutputSize(preview.Image.Size,SelectedQuality);
+  outputSize.Text="PNG và Excel   •   "+size.Width+" × "+size.Height+" px";
  }
  void ShowImage(Set g){
   var old=preview.Image;preview.Image=null;if(old!=null)old.Dispose();
@@ -187,6 +209,7 @@ class MainForm:Form {
   blank.BackColor=g!=null&&g.ModuleMismatch?Color.FromArgb(255,246,174):fog;
   if(blank.Visible)blank.Text=g==null?"Ảnh ghép sẽ hiển thị ở đây":g.Error;
   else using(var m=new MemoryStream(g.Png))using(var img=Image.FromStream(m))preview.Image=new Bitmap(img);
+  UpdateOutputSize();
  }
  void SelectGroup(int pos=0){
   var g=Active;order.Items.Clear();ShowImage(g);title.Text=g==null?"Xem trước":g.Id+"   /   "+g.Name;
@@ -203,9 +226,10 @@ class MainForm:Form {
  }
  void SavePng(){
   var g=Active;using(var fd=new SaveFileDialog{Filter="Ảnh PNG|*.png",FileName="Vimar_"+g.ImageCell+".png"})
-   if(fd.ShowDialog()==DialogResult.OK)try{if(!fd.FileName.EndsWith(".png",StringComparison.OrdinalIgnoreCase))throw new Exception("Cần đuôi .png.");File.WriteAllBytes(fd.FileName,g.Png);note.Text="Đã lưu "+fd.FileName;}catch(Exception ex){Warn(ex);}
+   if(fd.ShowDialog()==DialogResult.OK)try{if(!fd.FileName.EndsWith(".png",StringComparison.OrdinalIgnoreCase))throw new Exception("Cần đuôi .png.");File.WriteAllBytes(fd.FileName,Renderer.OutputPng(g.Png,SelectedQuality));note.Text="Đã lưu "+Path.GetFileName(fd.FileName)+" • "+quality.Text;}catch(Exception ex){Warn(ex);}
  }
  async Task Save(){
+  ImageQuality level=SelectedQuality;
   bool repl=replace.Checked;int valid=book.Groups.Count(g=>g.CanInsert(repl));
   int yellow=book.Groups.Count(g=>g.ModuleMismatch),skip=book.Groups.Count-valid-yellow;
   string image=book.Columns.Image;
@@ -214,7 +238,7 @@ class MainForm:Form {
   if(skip+yellow>0&&MessageBox.Show(this,result+(skip>0?" Giữ nguyên "+skip+" bộ khác.":"")+"\r\nTiếp tục?","Xuất Excel",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
   using(var fd=new SaveFileDialog{Filter="Excel|*.xlsx",InitialDirectory=Path.GetDirectoryName(book.FileName),FileName=Path.GetFileNameWithoutExtension(book.FileName)+"_Vimar.xlsx",OverwritePrompt=false}){
    if(fd.ShowDialog()!=DialogResult.OK)return;string dest=fd.FileName;
-   try{busy=true;Enable();note.Text="Đang lưu bản sao…";await Task.Run(()=>book.Export(dest,repl));note.Text="Đã lưu bản sao. "+result;MessageBox.Show(this,"Đã tạo bản Excel mới. "+result+"\r\n\r\n"+dest,"Hoàn tất",MessageBoxButtons.OK,MessageBoxIcon.Information);}
+   try{busy=true;Enable();note.Text="Đang lưu bản sao…";await Task.Run(()=>book.Export(dest,repl,level));note.Text="Đã lưu bản sao. "+result;MessageBox.Show(this,"Đã tạo bản Excel mới. "+result+(valid>0?"\r\nChất lượng ảnh • "+quality.Text:"")+"\r\n\r\n"+dest,"Hoàn tất",MessageBoxButtons.OK,MessageBoxIcon.Information);}
    catch(Exception e){note.Text="Chưa lưu bản sao.";Warn(e);}finally{busy=false;Enable();}
   }
  }

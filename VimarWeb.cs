@@ -73,7 +73,7 @@ sealed class VimarWeb {
   var q=(HttpWebRequest)WebRequest.Create(url);q.AllowAutoRedirect=false;
   q.CachePolicy=new RequestCachePolicy(RequestCacheLevel.BypassCache);
   q.CookieContainer=session;q.KeepAlive=true;q.Timeout=18000;q.ReadWriteTimeout=18000;
-  q.UserAgent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) VimarBoQ/1.1";
+  q.UserAgent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) VimarBoQ/1.2";
   q.Accept=page==null?"text/html,application/xhtml+xml":"image/jpeg,image/png,*/*;q=0.5";
   if(page!=null)q.Referer=page;
   q.AutomaticDecompression=DecompressionMethods.GZip|DecompressionMethods.Deflate;

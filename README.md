@@ -7,7 +7,17 @@
 1. Tải [bản phát hành mới nhất](https://github.com/datsrt02/vimar-boq-composer/releases/latest). Chọn `VimarComposer.exe` để chạy ngay hoặc giải nén gói Windows có kèm hướng dẫn và quy tắc.
 2. Mở ứng dụng trên Windows x64 có .NET Framework 4.8, nhập mật khẩu đã được cấp và chọn tệp `.xlsx`.
 3. Chọn trang tính. Chọn hoặc nhập **Cột mã**, **Cột số lượng** và **Cột chèn ảnh** theo mẫu Excel, rồi bấm **Phân tích và ghép**. Dùng các phím mũi tên để đổi vị trí thiết bị trong từng mặt che.
-4. Bấm **Xuất Excel mới** và chọn tên tệp chưa tồn tại. Ứng dụng giữ nguyên bản gốc.
+4. Chọn **Chất lượng ảnh** rồi bấm **Lưu PNG** cho bộ đang xem hoặc **Xuất Excel mới** cho cả trang tính. Chọn tên tệp Excel chưa tồn tại. Ứng dụng giữ nguyên bản gốc.
+
+### Chất lượng ảnh trong v1.2
+
+| Mức | Chiều rộng và chiều cao so với ảnh ghép | Khi nào nên dùng |
+| --- | --- | --- |
+| Cao (mặc định) | 100% | Giữ nguyên ảnh như v1.1 để xem chi tiết |
+| Trung bình | 60% | Giảm dung lượng khi chia sẻ bảng dự toán |
+| Thấp | 30% | Ưu tiên tệp nhỏ khi có nhiều ảnh |
+
+Số pixel dưới ô chọn cho biết kích thước ảnh sẽ lưu của bộ đang xem. Các tỷ lệ trên áp dụng cho từng chiều, còn dung lượng thực tế tùy nội dung ảnh. Bạn có thể đổi mức và xuất lại mà không cần ghép lại. Ảnh xem trước giữ nguyên độ phân giải. Trong Excel, vị trí và kích thước hiển thị giữ nguyên ở cả ba mức. Ảnh cũ được giữ lại sẽ không bị giảm độ phân giải.
 
 ### Cảnh báo lệch số M từ bản 1.1
 

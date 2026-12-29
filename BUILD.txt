@@ -1,4 +1,4 @@
-﻿VIMAR BOQ COMPOSER 1.1   /   Windows x64, .NET Framework 4.8
+﻿VIMAR BOQ COMPOSER 1.2   /   Windows x64, .NET Framework 4.8
 Build the application in PowerShell with .\build.ps1
 The application needs VimarComposer.exe alone. VimarRules.txt is optional.
 VTD.png and VTD.ico contain the supplied branding. To regenerate VTD.ico,
@@ -13,7 +13,8 @@ Transfer.cs can use an existing Python 3 installation in Program Files,
 including the Microsoft Store Python package or the installed Codex runtime
 if accessible. It runs with -I -B -S. No install or download of Python is done.
 
-Run .\build.ps1 -Rules followed by .\NewTests.exe for code classification tests.
+Run .\build.ps1 -Rules followed by .\NewTests.exe for offline rule, column,
+module and PNG resolution tests, including transparency and original-image preservation.
 The optional .\NewTests.exe online checks sample products on the live Vimar
 site and writes three PNG previews to the current test directory. Catalog
 availability and HTTP codes can change.

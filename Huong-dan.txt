@@ -1,4 +1,4 @@
-﻿VIMAR BOQ COMPOSER   /   1.1   •   WINDOWS x64
+﻿VIMAR BOQ COMPOSER   /   1.2   •   WINDOWS x64
 
 DÙNG NGAY
 1. Chạy VimarComposer.exe. Ứng dụng dùng .NET Framework 4.8 trên Windows x64.
@@ -17,11 +17,19 @@ DÙNG NGAY
    Nút này dành cho lỗi tải, giữ ảnh thành công và thứ tự đã chỉnh trong lần ghép đó.
    Khi sửa mã trong Excel, lưu và mở lại tệp rồi bấm Phân tích và ghép.
 4. Chọn một bộ. Xem từng mã ở Chi tiết nhận diện. Muốn đổi vị trí,
-   chọn phím ở danh sách bên phải rồi dùng ← hoặc →. Lưu PNG xuất bộ đang xem.
+   chọn phím ở danh sách bên phải rồi dùng ← hoặc →.
 5. Các bộ thiếu hoặc thừa M có nền vàng và trạng thái “Lệch số M”.
    Chọn bộ để xem tổng M của thiết bị và số M của mặt che. Nếu một bộ có nhiều
    mặt che, ứng dụng kiểm tra từng cụm và báo vị trí cụm lệch ở cột mã.
-6. Bấm Xuất Excel mới và đặt tên chưa tồn tại. Bản sao tô vàng cả bộ lệch M
+6. Chọn Chất lượng ảnh cạnh nút Xuất Excel mới. Mức này áp dụng cho cả
+   Lưu PNG của bộ đang xem và ảnh chèn vào bản Excel mới.
+   • Cao (100%) là mặc định, giữ nguyên ảnh ghép như v1.1.
+   • Trung bình (60%) giảm chiều rộng và chiều cao xuống còn 60%.
+   • Thấp (30%) giảm mỗi chiều xuống còn 30% để tệp nhỏ hơn.
+   Số pixel của ảnh sẽ lưu hiện ngay dưới ô chọn. Dung lượng tùy nội dung ảnh.
+   Bạn có thể đổi mức rồi lưu lại mà không cần tải và ghép lại. Vị trí và
+   kích thước hiển thị trong Excel vẫn giữ nguyên.
+7. Bấm Xuất Excel mới và đặt tên chưa tồn tại. Bản sao tô vàng cả bộ lệch M
    từ cột A đến cột chèn ảnh, kể cả khi không ghép được ảnh nào. Nếu cột mã
    hoặc số lượng nằm sau cột ảnh, cột đó cũng được tô vàng. Các lỗi khác giữ
    nguyên màu. Sau khi sửa số lượng hoặc mã, mở lại tệp, phân tích và xuất

@@ -33,7 +33,7 @@ url=sys.stdin.readline().strip()
 p=urllib.parse.urlsplit(url)
 if p.scheme!='https' or p.netloc!='www.vimar.com': sys.exit(2)
 ref=sys.stdin.readline().strip()
-req=u.Request(url,headers={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) VimarBoQ/1.1'})
+req=u.Request(url,headers={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) VimarBoQ/1.2'})
 req.add_header('Accept', 'image/png,image/jpeg,*/*;q=0.5' if ref else 'text/html,application/xhtml+xml')
 if ref:req.add_header('Referer',ref)
 with u.build_opener(FixedHost()).open(req,timeout=18) as response:

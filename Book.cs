@@ -136,6 +136,7 @@ class Book {
   int n=1;var ids=new HashSet<string>(rels.Root.Elements().Select(i=>(string)i.Attribute("Id")));while(ids.Contains("rId"+n))n++;return "rId"+n;
  }
  static XElement Picture(Set g,int id,string rid){
+  // Use the original aspect ratio for identical Excel placement at every resolution.
   using(var ms=new MemoryStream(g.Png))using(var im=Image.FromStream(ms)){
    double k=Math.Min(g.Width*.83/im.Width,g.Height*.82/im.Height);
    long w=(long)(im.Width*k*9525),h=(long)(im.Height*k*9525);
@@ -202,7 +203,7 @@ class Book {
   anchor.AddAfterSelf(warning);
   return true;
  }
- public int Export(string target,bool replace){
+ public int Export(string target,bool replace,ImageQuality quality=ImageQuality.High){
   if(!target.EndsWith(".xlsx",StringComparison.OrdinalIgnoreCase)||File.Exists(target)||string.Equals(Path.GetFullPath(target),FileName,StringComparison.OrdinalIgnoreCase))throw new Exception("Chọn tên .xlsx mới, chưa tồn tại.");
   var valid=Groups.Where(g=>g.CanInsert(replace)).ToList();
   var mismatches=Groups.Where(g=>g.ModuleMismatch).ToList();
@@ -213,13 +214,13 @@ class Book {
    using(var z=ZipFile.Open(temp,ZipArchiveMode.Update)){
     var sheet=new XDocument(sh);
     bool changed=Highlight(z,sheet,mismatches);
-    if(valid.Count>0)WritePictures(z,sheet,valid,replace);
+    if(valid.Count>0)WritePictures(z,sheet,valid,replace,quality);
     if(changed||(valid.Count>0&&dpath==null))Put(z,sheetpath,sheet);
    }
    File.Move(temp,target);return valid.Count;
   }finally{if(File.Exists(temp))File.Delete(temp);}
  }
- void WritePictures(ZipArchive z,XDocument sheet,List<Set> valid,bool replace){
+ void WritePictures(ZipArchive z,XDocument sheet,List<Set> valid,bool replace,ImageQuality quality){
     string path=dpath;var content=Read(z,"[Content_Types].xml");bool update=false;
     if(!content.Root.Elements(ct+"Default").Any(i=>string.Equals((string)i.Attribute("Extension"),"png",StringComparison.OrdinalIgnoreCase))){
      content.Root.AddFirst(new XElement(ct+"Default",new XAttribute("Extension","png"),new XAttribute("ContentType","image/png")));update=true;
@@ -250,7 +251,8 @@ class Book {
       if(rel!=null&&!doc.Descendants(a+"blip").Any(i=>(string)i.Attribute(r+"embed")==(string)rel.Attribute("Id"))){rid=(string)rel.Attribute("Id");existing.Delete();}
       else name="vimar_"+Guid.NewGuid().ToString("N")+".png";
      }
-     using(var str=z.CreateEntry("xl/media/"+name,CompressionLevel.NoCompression).Open())str.Write(g.Png,0,g.Png.Length);
+     byte[] png=Renderer.OutputPng(g.Png,quality);
+     using(var str=z.CreateEntry("xl/media/"+name,CompressionLevel.NoCompression).Open())str.Write(png,0,png.Length);
      if(rid==null){rid=Unique(links);links.Root.Add(Relation(rid,"image","../media/"+name));}
      media[g.Png]=rid;doc.Root.Add(Picture(g,++max,rid));
     }

@@ -8,6 +8,29 @@ namespace VimarBoq {
 class NewTests {
  static void Check(bool b,string s){if(!b)throw new Exception(s);}
  static Part P(string code,int qty,string desc){return new Part{Code=code,Qty=qty,Type=Rules.Type(code),Description=desc};}
+ static void CheckQuality(){
+  byte[] original;
+  using(var image=new Bitmap(200,100))
+  using(var stream=new MemoryStream()){
+   using(var canvas=Graphics.FromImage(image)){
+    canvas.Clear(Color.Transparent);
+    canvas.FillRectangle(Brushes.Teal,50,25,100,50);
+   }
+   image.Save(stream,System.Drawing.Imaging.ImageFormat.Png);
+   original=stream.ToArray();
+  }
+  byte[] snapshot=(byte[])original.Clone();
+  foreach(var level in new[]{ImageQuality.Medium,ImageQuality.Low,ImageQuality.High}){
+   byte[] output=Renderer.OutputPng(original,level);
+   int h=level==ImageQuality.High?100:level==ImageQuality.Medium?60:30;
+   using(var stream=new MemoryStream(output))using(var image=new Bitmap(stream)){
+    Check(image.Width==2*h&&image.Height==h,"dimensions "+level);
+    Check(image.GetPixel(0,0).A==0&&image.GetPixel(h,h/2).A==255,"transparency "+level);
+   }
+   if(level==ImageQuality.High)Check(output.SequenceEqual(snapshot),"original PNG preserved");
+  }
+  Check(Renderer.OutputSize(new Size(1,1),ImageQuality.Low)==new Size(1,1),"minimum output size");
+ }
  static void CheckColumns(){
   var columns=new InputColumns(" aa ","xfd");
   Check(columns.Code=="AA"&&columns.Quantity=="XFD"&&columns.ExtraHighlights.Length==2,"column normalization");
@@ -67,8 +90,8 @@ class NewTests {
   }
   Check(Rules.NormalizeNumeric("9339.8")=="09339.8"&&Rules.NormalizeNumeric("9339")=="09339","zero");
   Check(Rules.Type("19257.M")==Rules.Socket&&Rules.Type("ET257.B")==Rules.Socket&&Rules.Type("14385")==Rules.Ignore,"scope");
-  CheckColumns();CheckMismatch();
-  Console.WriteLine("Rules, column and module checks OK");
+  CheckColumns();CheckMismatch();CheckQuality();
+  Console.WriteLine("Rules, column, module and image quality checks OK");
   if(args.Length==0)return;
   var cat=new Catalog();int downloads=0;cat.Log=x=>{Console.WriteLine(x);downloads++;};
   foreach(var row in new[]{new[]{"14386.B","14339.6","14653.01","3"},new[]{"19386.M","19386","19653.80","3"},new[]{"20386.B","20339.6","22642.12","2"}}){

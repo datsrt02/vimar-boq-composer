@@ -7,7 +7,29 @@ using System.Runtime.InteropServices;
 using System.IO;
 
 namespace VimarBoq {
+enum ImageQuality { High=100, Medium=60, Low=30 }
+
 static class Renderer {
+ public static Size OutputSize(Size original,ImageQuality quality){
+  double scale=(int)quality/100.0;
+  return new Size(Math.Max(1,(int)Math.Round(original.Width*scale)),
+                  Math.Max(1,(int)Math.Round(original.Height*scale)));
+ }
+ // Always scale the finished composition, leaving the full-size preview reusable.
+ public static byte[] OutputPng(byte[] original,ImageQuality quality){
+  if(quality==ImageQuality.High)return original;
+  using(var input=new MemoryStream(original))
+  using(var source=Image.FromStream(input)){
+   Size size=OutputSize(source.Size,quality);
+   using(var result=new Bitmap(size.Width,size.Height,PixelFormat.Format32bppArgb))
+   using(var output=new MemoryStream()){
+    using(var gr=Graphics.FromImage(result))
+     Blit(gr,source,new Rectangle(Point.Empty,size),new Rectangle(Point.Empty,source.Size));
+    result.Save(output,ImageFormat.Png);
+    return output.ToArray();
+   }
+  }
+ }
  static Bitmap ImageOf(byte[] bytes,int max){
   using(var m=new MemoryStream(bytes))using(var a=Image.FromStream(m)){
    double k=Math.Min(1,max/(double)Math.Max(a.Width,a.Height));

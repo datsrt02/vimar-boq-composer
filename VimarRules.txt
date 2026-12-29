@@ -1,4 +1,4 @@
-﻿# Vimar BoQ Composer 1.0.0  |  UTF-8
+﻿# Vimar BoQ Composer 1.1  |  UTF-8
 # Tùy chọn. Đặt cạnh VimarComposer.exe và mở lại ứng dụng sau khi sửa.
 # Mỗi dòng dùng khoảng trắng để phân tách MÃ   LOẠI   MODULE_DỰ_PHÒNG.
 # Loại gồm INCLUDE, SWITCH, SOCKET, PLATE, IGNORE.
@@ -7,7 +7,7 @@
 # 3. Mẫu ** khớp chuỗi bất kỳ. Dấu chấm là ký tự thật.
 #    Mẫu được xét từ trên xuống. Sau đó mới đến quy tắc tích hợp.
 # 4. Số module đứng sau mẫu có ** là số cố định, ưu tiên hơn cột C.
-# Riêng 09661 (cả đuôi màu 2 chữ số) và 09339.6 luôn dùng 1M trong v1.0.0.
+# Riêng 09661 (cả đuôi màu 2 chữ số) và 09339.6 luôn dùng 1M trong v1.1.
 # Mã trần 09661 dùng ảnh 09661.01. Ghi đủ đuôi màu để chọn đúng ảnh.
 09661     PLATE     1
 09661.**  PLATE

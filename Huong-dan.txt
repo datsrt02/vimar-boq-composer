@@ -1,4 +1,4 @@
-﻿VIMAR BOQ COMPOSER   /   1.0.0   •   WINDOWS x64
+﻿VIMAR BOQ COMPOSER   /   1.1   •   WINDOWS x64
 
 DÙNG NGAY
 1. Chạy VimarComposer.exe. Ứng dụng dùng .NET Framework 4.8 trên Windows x64.
@@ -7,6 +7,10 @@ DÙNG NGAY
    Mật khẩu chỉ kiểm soát việc mở phiên bản này. Các tệp Excel và ảnh vẫn dùng được độc lập.
    Không cần cài Python, Office hoặc thư viện ảnh riêng. Ứng dụng chưa ký số.
 2. Nhấn Chọn Excel hoặc kéo thả tệp .xlsx. Chọn trang tính, ví dụ BoQ_CTOC.
+   Chọn Cột mã, Cột số lượng và Cột chèn ảnh. Mặc định là B, D và I.
+   Với tệp mẫu E-I-J, chọn E cho mã, I cho số lượng và J cho ảnh.
+   Có thể gõ tên cột đến XFD, ví dụ AA. Ba cột phải khác nhau. Ứng dụng giữ lựa chọn
+   trong lần mở này. Đổi cột sẽ xóa kết quả cũ và cần phân tích lại.
    Lưu các thay đổi trong Excel trước khi chọn file, nhất là kết quả công thức.
 3. Kết nối Internet, bấm Phân tích và ghép. Mỗi lượt sẽ tải ảnh từ Vimar.
    Nếu thấy HTTP 403, Vimar đã từ chối yêu cầu. Chờ một lúc rồi bấm Thử lại ảnh lỗi.
@@ -14,17 +18,26 @@ DÙNG NGAY
    Khi sửa mã trong Excel, lưu và mở lại tệp rồi bấm Phân tích và ghép.
 4. Chọn một bộ. Xem từng mã ở Chi tiết nhận diện. Muốn đổi vị trí,
    chọn phím ở danh sách bên phải rồi dùng ← hoặc →. Lưu PNG xuất bộ đang xem.
-5. Xuất Excel mới và đặt tên chưa tồn tại. Tùy chọn Thay ảnh cũ áp dụng
-   cho ảnh và nhóm ảnh ở cột I của các bộ đã ghép được. Bỏ chọn để chỉ điền
-   vùng chưa có ảnh. Khi không còn bộ nào có thể ghi, nút xuất sẽ bị khóa.
-   Nếu có cảnh báo, bộ chưa ghép sẽ giữ nguyên. Kiểm tra ảnh cũ trước khi gửi.
+5. Các bộ thiếu hoặc thừa M có nền vàng và trạng thái “Lệch số M”.
+   Chọn bộ để xem tổng M của thiết bị và số M của mặt che. Nếu một bộ có nhiều
+   mặt che, ứng dụng kiểm tra từng cụm và báo vị trí cụm lệch ở cột mã.
+6. Bấm Xuất Excel mới và đặt tên chưa tồn tại. Bản sao tô vàng cả bộ lệch M
+   từ cột A đến cột chèn ảnh, kể cả khi không ghép được ảnh nào. Nếu cột mã
+   hoặc số lượng nằm sau cột ảnh, cột đó cũng được tô vàng. Các lỗi khác giữ
+   nguyên màu. Sau khi sửa số lượng hoặc mã, mở lại tệp, phân tích và xuất
+   bản sao mới để cập nhật màu vàng.
+   Tùy chọn Thay ảnh cũ chỉ áp dụng cho ảnh và nhóm ảnh ở cột chèn ảnh đã
+   chọn. Bỏ chọn để chỉ điền vùng chưa có ảnh. Ảnh cũ ở bộ chưa ghép
+   vẫn được giữ lại. Kiểm tra ảnh cũ trước khi gửi.
 
 FORM ĐẦU VÀO
 • Một ô ảnh có thể chứa từ 2 đến 6 mặt che nếu mỗi cụm có đúng một mặt che,
-  đủ module và có ít nhất một dòng trống ở cột B giữa hai cụm. Ảnh xếp dọc
+  đủ module và có ít nhất một dòng trống ở cột mã giữa hai cụm. Ảnh xếp dọc
   theo thứ tự trong Excel. Các phím mũi tên đổi vị trí trong từng mặt che.
-• Mỗi bộ có ô gộp dọc ở cột I hoặc A. Chỉ xử lý một trang tính hiển thị mỗi lần.
-• B là mã, C là mô tả, D là số lượng thành phần trong một bộ. Không nhân theo E.
+• Mỗi bộ có ô gộp dọc ở cột chèn ảnh hoặc A. Chỉ xử lý một trang tính hiển thị mỗi lần.
+• Nếu chọn cột A cho mã hoặc số lượng, cần gộp dọc ở cột chèn ảnh. Nếu chọn cột C,
+  ứng dụng bỏ qua mô tả và tra số M theo mã, quy tắc và thông tin Vimar.
+• Chọn cột số lượng thành phần trong một bộ. Không dùng tổng số lượng dự án.
   Màu nền không ảnh hưởng. Nên đặt cột mã ở định dạng Text trước khi nhập
   để Excel giữ số 0 đầu mã và hậu tố .0.
 • Bỏ qua chính xác ET257 và S3157. Hai mã này không tải ảnh và không cộng module.

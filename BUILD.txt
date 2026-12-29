@@ -1,4 +1,4 @@
-﻿VIMAR BOQ COMPOSER 1.0.0   /   Windows x64, .NET Framework 4.8
+﻿VIMAR BOQ COMPOSER 1.1   /   Windows x64, .NET Framework 4.8
 Build the application in PowerShell with .\build.ps1
 The application needs VimarComposer.exe alone. VimarRules.txt is optional.
 VTD.png and VTD.ico contain the supplied branding. To regenerate VTD.ico,

@@ -12,15 +12,44 @@ using System.Text.RegularExpressions;
 using System.Threading;
 
 namespace VimarBoq {
+sealed class InputColumns {
+ public static readonly InputColumns Default=new InputColumns("B","D");
+ public readonly string Code,Quantity,Image;
+ public readonly int ImageIndex; // Drawing anchors are zero-based.
+ public bool UseId {get{return Code!="A"&&Quantity!="A"&&Image!="A";}}
+ public bool UseDescription {get{return Code!="C"&&Quantity!="C"&&Image!="C";}}
+ public InputColumns(string code,string quantity,string image="I"){
+  Code=Normalize(code,"Cột mã");Quantity=Normalize(quantity,"Cột số lượng");
+  Image=Normalize(image,"Cột chèn ảnh");
+  if(Code==Quantity)throw new ArgumentException("Cột mã và cột số lượng phải khác nhau.");
+  if(Image==Code||Image==Quantity)throw new ArgumentException("Cột chèn ảnh "+Image+" đang được dùng cho "+(Image==Code?"mã thiết bị.":"số lượng.")+" Hãy chọn ba cột khác nhau.");
+  ImageIndex=IndexOf(Image);
+ }
+ static string Normalize(string value,string label){
+  string column=(value??"").Trim().ToUpperInvariant();
+  if(!Regex.IsMatch(column,@"^[A-Z]{1,3}$")||(column.Length==3&&string.CompareOrdinal(column,"XFD")>0))
+   throw new ArgumentException(label+" phải là chữ cái Excel từ A đến XFD, ví dụ E hoặc AA.");
+  return column;
+ }
+ static int IndexOf(string column){
+  int n=0;
+  foreach(char c in column)n=n*26+(c-'A'+1);
+  return n-1;
+ }
+ public string[] ExtraHighlights {get{return new[]{Code,Quantity}.Where(c=>IndexOf(c)>ImageIndex).ToArray();}}
+}
 class Part {
  public int Row, M, Qty; public string Code, Type, Description, Source="";
  public string Label { get {return Code+"  ·  "+(M==0?"?":M.ToString())+"M";} }
 }
 class Set {
+ public InputColumns Columns=InputColumns.Default;
+ public string CodeRange {get{return Columns.Code+Start+"–"+Columns.Code+End;}}
  public List<long> Heights=new List<long>(); public int Start,End,Width,Height; public string Name,Id,Error="",Notes="";
  public List<Part> Rows=new List<Part>(), Front=new List<Part>();
  public Part Plate; public byte[] Png; public bool Existing;
- public bool Retryable;
+ public bool Retryable, ModuleMismatch;
+ public bool CanInsert(bool replace){return Png!=null&&Error==""&&(!Existing||replace);}
  public List<Set> Sections=new List<Set>();
  public string PlateLabel {get{return Sections.Count==0?(Plate==null?"—":Plate.M.ToString()):string.Join("+",Sections.Select(z=>z.Plate.M.ToString()));}}
  public string Codes {get{return Sections.Count==0?(Plate==null?"":Plate.Code):string.Join(" + ",Sections.Select(z=>z.Plate.Code));}}
@@ -29,14 +58,15 @@ class Set {
   for(int i=0;i<Sections.Count;i++){index-=Sections[i].Front.Count;if(index<0)return i;}
   return -1;
  }
- public string Area { get{return "I"+Start+":I"+End;} }
- public string Status {get{return Error!=""?"Cần kiểm tra":Png==null?"Chưa ghép":Existing?"Thay ảnh cũ":"Ảnh mới";}}
+ public string ImageCell {get{return Columns.Image+Start;}}
+ public string Area {get{return ImageCell+":"+Columns.Image+End;}}
+ public string Status {get{return ModuleMismatch?"Lệch số M":Error!=""?"Cần kiểm tra":Png==null?"Chưa ghép":Existing?"Thay ảnh cũ":"Ảnh mới";}}
  public string Info {
  get {
  var s=new StringBuilder();
  if(Error!="")s.AppendLine(Error);
  s.AppendLine(Area+"   •   "+(Existing?"Có ảnh trong file gốc":"Chưa có ảnh"));
- foreach(var p in Rows) s.AppendLine("B"+p.Row+"    "+p.Code+"  × "+p.Qty+"    "+p.Type+(p.Type==Rules.Ignore?"":"   "+(p.M==0?"?":p.M.ToString())+"M   "+p.Source));
+ foreach(var p in Rows) s.AppendLine(Columns.Code+p.Row+"    "+p.Code+"  × "+p.Qty+" ("+Columns.Quantity+p.Row+")    "+p.Type+(p.Type==Rules.Ignore?"":"   "+(p.M==0?"?":p.M.ToString())+"M   "+p.Source));
  s.Append(Notes);return s.ToString();}}
 }
 static class Rules {
@@ -183,56 +213,75 @@ class Catalog {
 
    p.Source="Ảnh trắng "+c+" (mặc định) · "+p.Source;
   }
-  if(p.M<1||p.M>24)throw new Exception("Cần ghi số module (1M, 2M…) ở C"+p.Row+" cho "+c+".");
+  if(p.M<1||p.M>24)throw new Exception("Không xác định được số M của "+c+" ở dòng "+p.Row+". Kiểm tra mô tả hoặc VimarRules.txt.");
  }
  static void Check(byte[] b){using(var m=new MemoryStream(b))using(var a=Image.FromStream(m,false,true))if(a.Width<20||a.Height<20||a.Width*(long)a.Height>50000000)throw new Exception("Kích thước ảnh ngoài giới hạn.");}
- public void Process(Set g){
+ // Resolve the layout of every plate before downloading photos for composition.
+ void Prepare(Set g){
   try{
    if(g.Error!="")return;
-   g.Retryable=false;g.Front.Clear();g.Sections.Clear();g.Png=null;
+   g.Retryable=false;g.ModuleMismatch=false;g.Front.Clear();g.Sections.Clear();g.Png=null;
    var plates=g.Rows.Where(p=>p.Type==Rules.Plate).ToList();
    if(plates.Count>1){
     var parts=new List<Set>();int prev=-1;
     foreach(var p in g.Rows){
-     if(prev<0||p.Row>prev+1)parts.Add(new Set{Start=p.Row});
+     if(prev<0||p.Row>prev+1)parts.Add(new Set{Start=p.Row,Columns=g.Columns});
      parts.Last().Rows.Add(p);parts.Last().End=p.Row;prev=p.Row;
     }
     parts.RemoveAll(z=>z.Rows.All(p=>p.Type==Rules.Ignore));
     if(parts.Count!=plates.Count||parts.Count>6||parts.Any(z=>z.Rows.Count(p=>p.Type==Rules.Plate)!=1))
-      throw new Exception("Có nhiều mặt che. Tách từng cụm thiết bị và mặt che bằng một dòng trống ở cột B.");
+      throw new Exception("Có nhiều mặt che. Tách từng cụm thiết bị và mặt che bằng một dòng trống ở cột "+g.Columns.Code+".");
     foreach(var z in parts){
-     Process(z);
-     if(z.Png==null)throw new Exception("B"+z.Start+"–B"+z.End+"  "+z.Error);
+     Prepare(z);
+     if(z.Error!=""){
+      g.Error=z.CodeRange+"  "+z.Error;
+      g.ModuleMismatch=z.ModuleMismatch;g.Retryable=z.Retryable;
+      return;
+     }
     }
     g.Sections=parts;g.Plate=parts[0].Plate;
     g.Front=parts.SelectMany(z=>z.Front).ToList();
-    Compose(g);return;
+    return;
    }
-   if(plates.Count!=1||plates[0].Qty!=1)throw new Exception("Cần đúng một mặt che, số lượng 1.");
+   if(plates.Count!=1)throw new Exception("Cần đúng một mặt che, số lượng 1.");
+   if(plates[0].Qty!=1)throw new Exception("Số lượng mặt che tại "+g.Columns.Quantity+plates[0].Row+" phải bằng 1.");
    g.Plate=plates[0];
    foreach(var p in g.Rows.Where(p=>p.Type!=Rules.Ignore)){
-    if(p.Qty<1||p.Qty>24)throw new Exception("Kiểm tra số lượng D"+p.Row+" của "+p.Code);
+    if(p.Qty<1||p.Qty>24)throw new Exception("Kiểm tra số lượng "+g.Columns.Quantity+p.Row+" của "+p.Code);
     p.M=Rules.Modules(p.Code,p.Description);
     if(p.M==0)Get(p);
     if(p.Type!=Rules.Plate)for(int i=0;i<p.Qty;i++)g.Front.Add(p);
    }
    int total=g.Front.Sum(p=>p.M);
-   if(total!=g.Plate.M)throw new Exception("Tổng thiết bị "+total+"M, mặt che "+g.Plate.M+"M. Kiểm tra mã và số lượng.");
-   foreach(var p in g.Rows.Where(p=>p.Type!=Rules.Ignore))Get(p);
-   Compose(g);
-  }catch(OperationCanceledException){throw;}catch(Exception ex){g.Error=ex.Message;g.Retryable=g.Rows.Any(p=>p.Type!=Rules.Ignore&&Fail.ContainsKey(Rules.PhotoCode(p.Code)));}
+   if(total!=g.Plate.M){
+    g.ModuleMismatch=true;
+    g.Error="Tổng thiết bị "+total+"M, mặt che "+g.Plate.M+"M. Kiểm tra mã và số lượng.";
+   }
+  }catch(OperationCanceledException){throw;}catch(Exception ex){SetError(g,ex);}
+ }
+ void SetError(Set g,Exception ex){
+  g.Error=ex.Message;g.Retryable=g.Rows.Any(p=>p.Type!=Rules.Ignore&&Fail.ContainsKey(Rules.PhotoCode(p.Code)));
+ }
+ public void Process(Set g){
+  Prepare(g);
+  if(g.Error!="")return;
+  try{Compose(g,true);}
+  catch(OperationCanceledException){throw;}catch(Exception ex){SetError(g,ex);}
  }
  Dictionary<string,byte[]> composed=new Dictionary<string,byte[]>();
- public void Compose(Set g){
+ public void Compose(Set g,bool fetch=false){
   if(g.Sections.Count>0){
    int start=0;
    foreach(var z in g.Sections){
     z.Front=g.Front.GetRange(start,z.Front.Count);start+=z.Front.Count;
     if(z.Front.Sum(p=>p.M)!=z.Plate.M)throw new Exception("Không thể chuyển thiết bị sang mặt che khác.");
-    Compose(z);
+    try{Compose(z,fetch);}
+    catch(OperationCanceledException){throw;}
+    catch(Exception ex){throw new Exception(z.CodeRange+"  "+ex.Message,ex);}
    }
    g.Png=Renderer.Stack(g.Sections);return;
   }
+  if(fetch)foreach(var p in g.Rows.Where(p=>p.Type!=Rules.Ignore))Get(p);
   var key=g.Plate.Code+"|"+string.Join("|",g.Front.Select(p=>p.Code+":"+p.M));
   byte[] image;if(!composed.TryGetValue(key,out image)){image=Renderer.Make(g,Photos);composed[key]=image;}
   g.Png=image;
